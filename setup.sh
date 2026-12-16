@@ -10,6 +10,7 @@ if [ ! -f ".env" ]; then
 fi
 
 set -a
+source "$STACK_DIR/config/new-api.env.template"
 source .env
 set +a
 
@@ -33,7 +34,6 @@ ufw --force enable
 
 echo "=== [3/6] Installing New API LLM Router (Web UI on Port ${NEW_API_PORT:-3000}) ==="
 mkdir -p "$STACK_DIR/new-api/data"
-mkdir -p "$STACK_DIR/config"
 ARCH=$(uname -m)
 if [ "$ARCH" = "x86_64" ]; then
   NEW_API_ARCH="linux-amd64"
@@ -55,7 +55,7 @@ Wants=network-online.target
 Type=simple
 WorkingDirectory=$STACK_DIR/new-api
 Environment="PORT=${NEW_API_PORT:-3000}"
-Environment="SQLITE_PATH=$STACK_DIR/new-api/data/one-api.db"
+Environment="SQLITE_PATH=${SQLITE_PATH:-$STACK_DIR/new-api/data/one-api.db}"
 ExecStart=$STACK_DIR/new-api/new-api
 Restart=always
 RestartSec=5
