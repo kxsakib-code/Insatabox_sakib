@@ -1,0 +1,16 @@
+# Secrets & Environment
+.env
+*.env
+!*.env.example
+!*.env.template
+
+# Runtime & Logs
+*.log
+*.pid
+*.sock
+new-api/data/*.db-wal
+new-api/data/*.db-shm
+__pycache__/
+venv/
+.venv/
+node_modules/
