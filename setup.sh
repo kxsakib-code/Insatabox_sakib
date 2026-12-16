@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-STACK_DIR="/opt/ai-stack"
+STACK_DIR="${STACK_DIR:-/opt/ai-stack}"
 cd "$STACK_DIR"
 
 if [ ! -f ".env" ]; then
@@ -33,6 +33,7 @@ ufw --force enable
 
 echo "=== [3/6] Installing New API LLM Router (Web UI on Port ${NEW_API_PORT:-3000}) ==="
 mkdir -p "$STACK_DIR/new-api/data"
+mkdir -p "$STACK_DIR/config"
 ARCH=$(uname -m)
 if [ "$ARCH" = "x86_64" ]; then
   NEW_API_ARCH="linux-amd64"

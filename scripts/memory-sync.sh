@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-STACK_DIR="/opt/ai-stack"
+STACK_DIR="${STACK_DIR:-/opt/ai-stack}"
 cd "$STACK_DIR"
 
 if [ -f ".env" ]; then
@@ -18,12 +18,13 @@ if [ -z "${GITHUB_TOKEN:-}" ] || [ -z "${GITHUB_REPO_URL:-}" ]; then
   exit 0
 fi
 
-# Inject token safely into remote URL without logging it
+# Inject the token only into this process's remote URL.
 AUTH_URL=$(echo "$GITHUB_REPO_URL" | sed "s|https://|https://x-access-token:${GITHUB_TOKEN}@|")
 
 git config user.name "${GIT_USER_NAME:-Hermes-Agent-Bot}"
 git config user.email "${GIT_USER_EMAIL:-hermes-bot@users.noreply.github.com}"
 git remote set-url origin "$AUTH_URL"
+trap 'git remote set-url origin "$GITHUB_REPO_URL"' EXIT
 
 pull_memory() {
   echo "[INFO] Pulling latest memory from GitHub..."
@@ -33,7 +34,6 @@ pull_memory() {
 
 push_memory() {
   mkdir -p memory skills
-  # Copy Hermes local session/memory files if present
   if [ -d "$HOME/.hermes/sessions" ]; then
     cp -ru "$HOME/.hermes/sessions/"* "$STACK_DIR/memory/" 2>/dev/null || true
   fi
@@ -62,5 +62,9 @@ case "$MODE" in
   sync)
     pull_memory
     push_memory
+    ;;
+  *)
+    echo "[ERROR] Unknown mode: $MODE (use pull, push, or sync)"
+    exit 2
     ;;
 esac

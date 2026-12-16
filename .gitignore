@@ -8,6 +8,7 @@
 *.log
 *.pid
 *.sock
+new-api/data/*.db
 new-api/data/*.db-wal
 new-api/data/*.db-shm
 __pycache__/
