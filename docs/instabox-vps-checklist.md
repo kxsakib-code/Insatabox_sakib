@@ -41,3 +41,18 @@
 - [ ] Verify automated memory sync is scheduled with `systemctl status hermes-memory-sync.timer`.
 
 The New API Web UI manages LLM channels, model routing, and API tokens. Use SSH for VPS administration, Hermes setup, and troubleshooting; the Web UI does not manage the whole VPS.
+
+## Repair an incomplete install and collect a status report
+
+If New API was not installed successfully, update the public repository copy and run the focused repair script. This does not reset UFW or rerun the interactive Hermes setup:
+
+```bash
+cd /opt/ai-stack
+git pull --ff-only origin main
+sudo bash scripts/install-new-api.sh
+bash scripts/status-report.sh
+```
+
+The report lists inactive/missing services, the local New API HTTP response, listening SSH/Web UI ports, and UFW status. It does not print `.env` credentials. Share the report output for troubleshooting, but never share `.env`.
+
+The PC connects to the VPS over Tailscale with `ssh user@<VPS-TAILSCALE-IP>` (replace `user` with the VPS login name). A Telegram bot also needs Hermes to have a model/provider configured; a running gateway alone does not mean it can answer messages.
