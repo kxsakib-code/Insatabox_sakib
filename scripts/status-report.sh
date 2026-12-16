@@ -27,9 +27,13 @@ show_system_unit() {
 
 echo
 echo "System services:"
-for unit in tailscaled ufw ssh new-api hermes-memory-sync.timer hermes-memory-sync.service; do
+for unit in tailscaled ssh new-api hermes-memory-sync.timer hermes-memory-sync.service; do
   show_system_unit "$unit"
 done
+
+echo
+echo "Firewall status:"
+sudo ufw status verbose 2>&1 || true
 
 echo
 echo "Hermes user service:"
@@ -40,10 +44,11 @@ else
   echo "hermes-gateway.service            NOT INSTALLED or user session unavailable"
 fi
 
+USER_HOME=$(getent passwd "$(id -un)" | cut -d: -f6)
 if command -v hermes >/dev/null 2>&1; then
   echo "Hermes CLI: available"
-elif [ -x "$HOME/.local/bin/hermes" ]; then
-  echo "Hermes CLI: available at ~/.local/bin/hermes"
+elif [ -n "$USER_HOME" ] && [ -x "$USER_HOME/.local/bin/hermes" ]; then
+  echo "Hermes CLI: available at $USER_HOME/.local/bin/hermes"
 else
   echo "Hermes CLI: NOT FOUND in this user's PATH"
 fi
@@ -67,8 +72,5 @@ else
   echo "ss: NOT INSTALLED"
 fi
 
-echo
-echo "Firewall:"
-sudo ufw status verbose 2>&1 || true
 echo
 echo "=== End of report (no credentials displayed) ==="
