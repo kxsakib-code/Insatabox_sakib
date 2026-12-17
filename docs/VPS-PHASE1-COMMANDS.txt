@@ -1,0 +1,122 @@
+INSTABOX PHASE 1 - VPS AND PC COMMANDS
+======================================
+
+READ THIS FIRST
+---------------
+- The intended OS in the manual is Ubuntu 24.04 LTS. The current InstaBox machine
+  reported Debian 13. The existing installation partially ran there, but use
+  Ubuntu 24.04 for the documented/most predictable setup if you can recreate it.
+- The GitHub repository should be private. Memory sync pushes Hermes memory to it.
+- Never share or commit /opt/ai-stack/.env. If a real Telegram bot token appeared
+  in a public repo, revoke it with @BotFather /revoke and use a new token.
+- Do not open SSH (22) or New API (3000) to the public internet. Access over
+  Tailscale only.
+- Run commands one block at a time. Do not copy prompts such as "user@host$",
+  code fences, or terminal escape text like ^[[200~.
+
+1. CLONE THE REPOSITORY (run on the VPS as your normal login user)
+------------------------------------------------------------------
+sudo apt-get update
+sudo apt-get install -y git curl jq
+sudo install -d -m 0755 -o "$USER" -g "$(id -gn)" /opt/ai-stack
+git clone https://github.com/kxsakib-code/Insatabox_sakib.git /opt/ai-stack
+cd /opt/ai-stack
+
+If /opt/ai-stack already contains the repo, do not clone it again. Update it:
+cd /opt/ai-stack
+git pull --ff-only origin main
+
+2. CREATE PRIVATE VPS SETTINGS
+------------------------------
+cp /opt/ai-stack/.env.example /opt/ai-stack/.env
+chmod 600 /opt/ai-stack/.env
+sudo apt-get install -y nano
+nano /opt/ai-stack/.env
+
+Replace the placeholder values in the editor with your credentials:
+- TAILSCALE_AUTHKEY: valid Tailscale auth key
+- TELEGRAM_BOT_TOKEN: current token from @BotFather
+- TELEGRAM_ALLOWED_ID: your numeric Telegram user ID
+- GITHUB_TOKEN: fine-grained PAT restricted to this private repo, Contents
+  read/write (leave blank only if intentionally disabling memory sync)
+- GITHUB_REPO_URL: https://github.com/kxsakib-code/Insatabox_sakib.git
+- Keep STACK_DIR=/opt/ai-stack and NEW_API_PORT=3000
+
+Nano save/exit: Ctrl+O, Enter, Ctrl+X.
+Do not show or paste the contents of .env into chat or GitHub.
+sudo chmod 600 /opt/ai-stack/.env
+
+3. INSTALL PHASE 1 (run as your normal login user, with sudo)
+-------------------------------------------------------------
+sudo bash /opt/ai-stack/setup.sh
+
+Keep the terminal open while it runs. If it exits with an error, stop and inspect
+the reported error. Do not assume a final "complete" banner means every service
+worked. Note the Tailscale IP it prints.
+
+4. REPAIR/INSTALL NEW API ONLY
+------------------------------
+If New API is missing, update the repo, then run its focused installer. This
+does not rerun the interactive Hermes setup:
+cd /opt/ai-stack
+git pull --ff-only origin main
+sudo bash /opt/ai-stack/scripts/install-new-api.sh
+
+5. GET A SAFE STATUS REPORT (run on the VPS)
+--------------------------------------------
+bash /opt/ai-stack/scripts/status-report.sh
+
+The report lists active/inactive/missing services, New API's local HTTP result,
+SSH/Web UI listeners, and firewall status. It does not print .env credentials.
+You may share this report for troubleshooting; never share .env.
+
+Useful focused checks:
+sudo tailscale ip -4
+sudo tailscale status
+sudo ufw status verbose
+sudo systemctl status tailscaled --no-pager
+sudo systemctl status new-api --no-pager
+sudo journalctl -u new-api -n 100 --no-pager
+sudo systemctl status hermes-memory-sync.timer --no-pager
+sudo journalctl -u hermes-memory-sync.service -n 100 --no-pager
+systemctl --user status hermes-gateway --no-pager
+curl -I --connect-timeout 5 http://127.0.0.1:3000
+
+6. CONNECT FROM YOUR PC
+-----------------------
+- Install Tailscale on the PC and sign in to the same Tailnet as the VPS.
+- In the PC browser, open http://<VPS-TAILSCALE-IP>:3000
+- For a PC terminal, connect with the VPS login name (not necessarily root):
+  ssh <VPS-LOGIN-USER>@<VPS-TAILSCALE-IP>
+- VS Code: install "Remote - SSH", connect to the same SSH target, then open
+  /opt/ai-stack.
+
+7. NEW API WEB UI AND HERMES
+----------------------------
+- Finish New API's first-time admin setup and change the default password.
+- Add provider channels and model aliases/priorities in New API.
+- Create an internal New API token.
+- On the VPS, configure Hermes to use the New API OpenAI-compatible endpoint:
+  http://127.0.0.1:3000/v1
+- Configure Hermes' model/provider and Telegram. A Telegram token alone does
+  not enable replies: Hermes also needs a working model/provider.
+- Start/check Hermes gateway as the VPS login user:
+  hermes gateway status
+  hermes gateway start
+- Message the bot and confirm a reply.
+
+8. ROUTINE COMMANDS
+-------------------
+cd /opt/ai-stack
+git pull --ff-only origin main
+bash scripts/status-report.sh
+sudo systemctl restart new-api
+sudo systemctl start hermes-memory-sync.service
+sudo journalctl -u new-api -f
+tailscale status
+exit
+
+Ctrl+C stops the foreground command. Ctrl+L clears the terminal.
+Nano: Ctrl+O saves, Enter confirms, Ctrl+X exits.
+Do not run "ufw reset" as routine troubleshooting. Keep the firewall active and
+allow private access only through tailscale0.

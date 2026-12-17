@@ -31,10 +31,11 @@ fi
 systemctl enable --now tailscaled
 tailscale up --authkey="${TAILSCALE_AUTHKEY}" --hostname="${TAILSCALE_HOSTNAME:-hermes-vps}" --accept-routes
 
-ufw --force reset
 ufw default deny incoming
 ufw default allow outgoing
-ufw allow in on tailscale0
+if ! ufw status | grep -Eq 'on tailscale0[[:space:]]+ALLOW IN'; then
+  ufw allow in on tailscale0
+fi
 ufw --force enable
 
 echo "=== [3/6] Installing New API LLM Router ==="
@@ -69,6 +70,7 @@ After=network-online.target
 [Service]
 Type=oneshot
 WorkingDirectory=$STACK_DIR
+Environment="HOME=$APP_HOME"
 ExecStart=/bin/bash $STACK_DIR/scripts/memory-sync.sh sync
 EOF
 

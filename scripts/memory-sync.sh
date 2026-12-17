@@ -28,8 +28,8 @@ trap 'git remote set-url origin "$GITHUB_REPO_URL"' EXIT
 
 pull_memory() {
   echo "[INFO] Pulling latest memory from GitHub..."
-  git fetch origin "$BRANCH" || true
-  git pull --rebase origin "$BRANCH" || true
+  git fetch origin "$BRANCH"
+  git pull --rebase origin "$BRANCH"
 }
 
 push_memory() {

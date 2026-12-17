@@ -42,6 +42,8 @@
 
 The New API Web UI manages LLM channels, model routing, and API tokens. Use SSH for VPS administration, Hermes setup, and troubleshooting; the Web UI does not manage the whole VPS.
 
+For copy-ready terminal commands for the full Phase 1 procedure, see [`VPS-PHASE1-COMMANDS.txt`](VPS-PHASE1-COMMANDS.txt).
+
 ## Repair an incomplete install and collect a status report
 
 If New API was not installed successfully, update the public repository copy and run the focused repair script. This does not reset UFW or rerun the interactive Hermes setup:
